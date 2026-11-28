@@ -1,6 +1,6 @@
 # opsh — Mini-shell en Python
 
-Interpréteur de commandes Linux développé en Python dans le cadre du projet semestriel du module **Systèmes d'Exploitation** (UIR / ESIN — Automne 2026).
+Interpréteur de commandes Linux développé en Python dans le cadre du projet semestriel du module **Systèmes d'Exploitation** (UIR / ESIN — 2026).
 
 ## Équipe
 * **Membres :** Iyed Essaoudi, Nada Bouachrine, Mohammed Rayane Khannous, Anasse Hajji
