@@ -7,13 +7,13 @@ import shlex
 import readline
 import glob
 
-# --- CONFIGURATION GLOBALE ---
+# --- Configuration globale ---
 HISTORY_FILE = os.path.expanduser("~/.opsh_history")
 RC_FILE = os.path.expanduser("~/.opshrc")
 LAST_EXIT_CODE = 0
 LAST_BG_PID = 0
 
-# Dictionnaire des alias obligatoires (commande opsh -> commande bash réelle)
+# Dictionnaire des alias
 ALIASES = {
     "list": "ls",
     "show": "cat",
@@ -26,7 +26,7 @@ ALIASES = {
 
 BUILTINS = ["go", "quit", "path", "say", "info", "past", "osinfo", "export"]
 
-# --- GESTION DES SIGNAUX (Jalon 3) ---
+# --- Gestion des signaux (Jalon 3) ---
 def handle_sigint(sig, frame):
     """Empêche Ctrl+C de fermer opsh (reproduit le comportement de Bash)."""
     print("\nopsh> ", end="", flush=True)
@@ -44,7 +44,7 @@ def handle_sigchld(sig, frame):
 signal.signal(signal.SIGINT, handle_sigint)
 signal.signal(signal.SIGCHLD, handle_sigchld)
 
-# --- AUTO-COMPLÉTION VIA TOUCHE TAB (Jalon 5) ---
+# --- Auto complétion avec tab (Jalon 5) ---
 def completer(text, state):
     options = [cmd for cmd in list(ALIASES.keys()) + BUILTINS if cmd.startswith(text)]
     options += glob.glob(text + '*')
@@ -53,7 +53,7 @@ def completer(text, state):
 readline.set_completer(completer)
 readline.parse_and_bind("tab: complete")
 
-# --- EXPANSION DES VARIABLES & SUBSTITUTION (Jalons 4 & 5) ---
+# --- Expansion des variables & substitution (Jalons 4 & 5) ---
 def expand_line(line):
     """Remplace $(...), `...`, $?, $!, $VAR et ${VAR}."""
     global LAST_EXIT_CODE, LAST_BG_PID
@@ -91,7 +91,7 @@ def expand_line(line):
     # 3. Variables d'environnement ($VAR et ${VAR})
     return os.path.expandvars(line)
 
-# --- COMMANDES INTERNES / BUILTINS (Jalon 2) ---
+# --- Commandes internes / Builtins (Jalon 2) ---
 def run_builtin(tokens):
     """Exécute les commandes internes directement dans le processus père (non forkables)."""
     global LAST_EXIT_CODE
@@ -154,7 +154,7 @@ def run_builtin(tokens):
 
     return False
 
-# --- ANALYSE DES REDIRECTIONS <, >, >> (Jalon 2) ---
+# --- Analyses des redirections <, >, >> (Jalon 2) ---
 def parse_redirections(tokens):
     """Sépare les arguments de commande des opérateurs de redirection."""
     stdin_file, stdout_file = None, None
@@ -175,7 +175,7 @@ def parse_redirections(tokens):
             i += 1
     return clean_tokens, stdin_file, stdout_file
 
-# --- EXÉCUTION D'UNE LIGNE DE COMMANDE (Jalons 1, 2, 3) ---
+# --- Exécution d'une ligne de commande (Jalons 1, 2, 3) ---
 def execute_command(line):
     global LAST_EXIT_CODE, LAST_BG_PID
     line = line.strip()
@@ -194,7 +194,7 @@ def execute_command(line):
     # 3. Découpage par pipe personnalisé '->'
     pipe_segments = [seg.strip() for seg in line.split("->")]
 
-    # --- CAS A : COMMANDE SIMPLE (SANS PIPE) ---
+    # --- Cas A : Commandes simples (Sans pipe) ---
     if len(pipe_segments) == 1:
         try:
             tokens = shlex.split(pipe_segments[0])
@@ -247,7 +247,7 @@ def execute_command(line):
             if stdout_f:
                 stdout_f.close()
 
-    # --- CAS B : CHAÎNE DE PIPES '->' (ex: show f.txt -> wc -l) ---
+    # --- Cas B : Chaîne de pipes '->' (ex: show f.txt -> wc -l) ---
     else:
         processes = []
         prev_pipe = None
@@ -291,7 +291,7 @@ def execute_command(line):
             LAST_BG_PID = processes[-1].pid
             print(f"[BG] PID {LAST_BG_PID}")
 
-# --- MODE SCRIPT & FICHIER .opshrc (Jalons 5 & 6) ---
+# --- Mode script & Fichier opsh (Jalons 5 & 6) ---
 def eval_condition(cond_str):
     """Évalue une condition pour if/while (ex: [ -f f.txt ] ou [ $x != 3 ])."""
     cond_str = expand_line(cond_str).strip()
@@ -382,7 +382,7 @@ def load_history():
 def save_history():
     readline.write_history_file(HISTORY_FILE)
 
-# --- BOUCLE PRINCIPALE REPL (Jalon 1) ---
+# --- Boucle principale REPL (Jalon 1) ---
 def main():
     load_history()
     if os.path.exists(RC_FILE):
